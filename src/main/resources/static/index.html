@@ -1,0 +1,448 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Spring Security Lab · 认证测试控制台</title>
+<style>
+  :root {
+    --bg: #f6f7f9;
+    --panel: #ffffff;
+    --border: #e5e7eb;
+    --text: #111827;
+    --muted: #6b7280;
+    --accent: #2563eb;
+    --accent-soft: #eff6ff;
+    --ok: #15803d;
+    --ok-soft: #ecfdf3;
+    --bad: #b91c1c;
+    --bad-soft: #fef2f2;
+    --warn: #b45309;
+    --warn-soft: #fffbeb;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--text);
+    font: 14px/1.6 -apple-system, BlinkMacSystemFont, "Segoe UI", "Microsoft YaHei", sans-serif;
+  }
+  header {
+    background: var(--panel);
+    border-bottom: 1px solid var(--border);
+    padding: 16px 24px;
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    flex-wrap: wrap;
+  }
+  header h1 { font-size: 16px; margin: 0; font-weight: 600; }
+  header .base { color: var(--muted); font-family: ui-monospace, Consolas, monospace; font-size: 12px; }
+  header a {
+    margin-left: auto;
+    color: var(--accent);
+    text-decoration: none;
+    font-size: 13px;
+    border: 1px solid #bfdbfe;
+    background: var(--accent-soft);
+    padding: 5px 12px;
+    border-radius: 6px;
+  }
+  header a:hover { background: #dbeafe; }
+  main {
+    display: grid;
+    grid-template-columns: minmax(380px, 5fr) minmax(420px, 7fr);
+    gap: 16px;
+    padding: 16px 24px 40px;
+    max-width: 1400px;
+    margin: 0 auto;
+    align-items: start;
+  }
+  @media (max-width: 960px) { main { grid-template-columns: 1fr; } }
+  .panel {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 16px 18px;
+    margin-bottom: 16px;
+  }
+  .panel h2 {
+    font-size: 13px;
+    text-transform: uppercase;
+    letter-spacing: .06em;
+    color: var(--muted);
+    margin: 0 0 12px;
+    font-weight: 600;
+  }
+  .panel h2:not(:first-child) { margin-top: 22px; }
+  .hint { color: var(--muted); font-size: 12px; margin: 0 0 10px; }
+  .btn-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  button {
+    font: inherit;
+    font-size: 13px;
+    padding: 8px 10px;
+    border-radius: 7px;
+    border: 1px solid var(--border);
+    background: #fff;
+    color: var(--text);
+    cursor: pointer;
+    text-align: left;
+    transition: .12s;
+  }
+  button:hover { border-color: #c7d2fe; background: #f8faff; }
+  button:active { transform: translateY(1px); }
+  button.primary { background: var(--accent); border-color: var(--accent); color: #fff; }
+  button.primary:hover { background: #1d4ed8; }
+  button.ghost { color: var(--muted); }
+  button small { display: block; color: var(--muted); font-size: 11px; font-family: ui-monospace, Consolas, monospace; }
+  button.primary small { color: #dbeafe; }
+  .row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+  .token-box {
+    font-family: ui-monospace, Consolas, monospace;
+    font-size: 12px;
+    background: #f9fafb;
+    border: 1px dashed var(--border);
+    border-radius: 8px;
+    padding: 10px;
+    word-break: break-all;
+    color: var(--muted);
+    margin-bottom: 10px;
+    max-height: 92px;
+    overflow: auto;
+  }
+  .token-box.has-token { color: #1f2937; border-style: solid; }
+  .who { font-size: 12px; color: var(--muted); margin-bottom: 8px; }
+  .who b { color: var(--text); }
+  pre {
+    margin: 0;
+    background: #0f172a;
+    color: #e2e8f0;
+    border-radius: 8px;
+    padding: 12px;
+    font-family: ui-monospace, Consolas, monospace;
+    font-size: 12px;
+    line-height: 1.55;
+    overflow: auto;
+    max-height: 320px;
+    white-space: pre-wrap;
+    word-break: break-word;
+  }
+  pre.light {
+    background: #f9fafb;
+    color: #1f2937;
+    border: 1px solid var(--border);
+    max-height: 200px;
+  }
+  .summary {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+    margin-bottom: 12px;
+    font-size: 13px;
+  }
+  .badge {
+    font-family: ui-monospace, Consolas, monospace;
+    font-size: 12px;
+    padding: 2px 8px;
+    border-radius: 999px;
+    border: 1px solid transparent;
+    white-space: nowrap;
+  }
+  .badge.ok { background: var(--ok-soft); color: var(--ok); border-color: #bbf7d0; }
+  .badge.bad { background: var(--bad-soft); color: var(--bad); border-color: #fecaca; }
+  .badge.warn { background: var(--warn-soft); color: var(--warn); border-color: #fde68a; }
+  .badge.neutral { background: #f3f4f6; color: var(--muted); border-color: var(--border); }
+  .reqline { font-family: ui-monospace, Consolas, monospace; font-size: 12px; color: var(--muted); }
+  .reqline b { color: var(--text); }
+  .label { font-size: 12px; color: var(--muted); margin: 12px 0 6px; }
+  #log { list-style: none; margin: 0; padding: 0; font-size: 12px; max-height: 330px; overflow: auto; }
+  #log li {
+    display: flex;
+    gap: 8px;
+    align-items: baseline;
+    padding: 6px 0;
+    border-bottom: 1px dashed var(--border);
+  }
+  #log li:last-child { border-bottom: 0; }
+  #log .t { color: #9ca3af; font-family: ui-monospace, Consolas, monospace; flex: none; }
+  #log .msg { flex: 1; }
+  .empty { color: var(--muted); font-size: 13px; }
+</style>
+</head>
+<body>
+<header>
+  <h1>Spring Security Lab · 认证测试控制台</h1>
+  <span class="base" id="baseUrl"></span>
+  <a id="swaggerLink" href="/swagger-ui.html" target="_blank" rel="noreferrer">打开 Swagger UI →</a>
+</header>
+
+<main>
+  <div>
+    <section class="panel">
+      <h2>1. 登录拿 token</h2>
+      <p class="hint">密码由后端 BCrypt 校验，成功后签发 HS256 JWT。</p>
+      <div class="row">
+        <button class="primary" data-action="login-alice">登录 alice<small>alice123 · ROLE_USER</small></button>
+        <button class="primary" data-action="login-bob">登录 bob<small>admin123 · ROLE_ADMIN</small></button>
+        <button class="ghost" data-action="logout">清空 token</button>
+      </div>
+
+      <div class="who" id="who" style="margin-top:12px">当前身份：<b>未登录</b></div>
+      <div class="token-box" id="tokenBox">尚未获取 token</div>
+
+      <div class="label">payload（Base64URL 解码后，注意：只是编码不是加密）</div>
+      <pre class="light" id="payload">—</pre>
+    </section>
+
+    <section class="panel">
+      <h2>2. 正常链路</h2>
+      <div class="btn-grid">
+        <button data-action="public">公开接口<small>GET /api/public/hello</small></button>
+        <button data-action="profile">我的资料<small>GET /api/user/profile</small></button>
+        <button data-action="admin">管理员面板<small>GET /api/admin/dashboard</small></button>
+        <button data-action="note">方法级鉴权<small>GET /api/user/admin-note</small></button>
+        <button data-action="me">查看 token claim<small>GET /api/auth/me</small></button>
+        <button data-action="refresh">续期换新 token<small>POST /api/auth/refresh</small></button>
+      </div>
+
+      <h2>3. 异常链路（看 401 / 403 怎么来的）</h2>
+      <div class="btn-grid">
+        <button data-action="no-token">不带 token<small>GET /api/user/profile</small></button>
+        <button data-action="bad-password">密码错误<small>POST /api/auth/login</small></button>
+        <button data-action="tampered">篡改 payload<small>改一个字符再请求</small></button>
+        <button data-action="expired">过期 token<small>申请 2 秒 TTL，等 3 秒</small></button>
+      </div>
+      <p class="hint" style="margin-top:12px">每个按钮下方标了期望状态码，执行后右边会显示 ✓ / ✗ 判定。</p>
+    </section>
+  </div>
+
+  <div>
+    <section class="panel">
+      <h2>请求 / 响应</h2>
+      <div class="summary" id="summary"><span class="badge neutral">待执行</span><span>点击左侧任意按钮开始</span></div>
+      <div class="reqline" id="reqline">—</div>
+      <div class="label">响应体</div>
+      <pre id="resp">—</pre>
+
+      <h2>执行记录</h2>
+      <ol id="log"><li class="empty">暂无记录</li></ol>
+    </section>
+  </div>
+</main>
+
+<script>
+(function () {
+  const base = location.origin;
+  document.getElementById('baseUrl').textContent = base;
+  document.getElementById('swaggerLink').href = base + '/swagger-ui.html';
+
+  const state = { token: null, username: null, roles: [] };
+  const $ = (id) => document.getElementById(id);
+  const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+
+  function decodePayload(token) {
+    const part = token.split('.')[1].replace(/-/g, '+').replace(/_/g, '/');
+    const padded = part + '='.repeat((4 - (part.length % 4)) % 4);
+    const bytes = Uint8Array.from(atob(padded), (c) => c.charCodeAt(0));
+    return JSON.parse(new TextDecoder('utf-8').decode(bytes));
+  }
+
+  function patchTokenState(token, fallbackName) {
+    state.token = token;
+    try {
+      const payload = decodePayload(token);
+      state.username = payload.sub || fallbackName || '?';
+      state.roles = payload.roles || [];
+      $('payload').textContent = JSON.stringify(payload, null, 2);
+    } catch (e) {
+      state.username = fallbackName || '?';
+      state.roles = [];
+      $('payload').textContent = '解码失败：' + e.message;
+    }
+    $('tokenBox').textContent = token;
+    $('tokenBox').classList.add('has-token');
+    $('who').innerHTML = '当前身份：<b>' + state.username + '</b>　角色：<b>' + (state.roles.join(', ') || '无') + '</b>';
+  }
+
+  function clearToken() {
+    state.token = null;
+    state.username = null;
+    state.roles = [];
+    $('tokenBox').textContent = '尚未获取 token';
+    $('tokenBox').classList.remove('has-token');
+    $('payload').textContent = '—';
+    $('who').innerHTML = '当前身份：<b>未登录</b>';
+  }
+
+  function log(msg, kind) {
+    const list = $('log');
+    const empty = list.querySelector('.empty');
+    if (empty) empty.remove();
+    const li = document.createElement('li');
+    const time = document.createElement('span');
+    time.className = 't';
+    time.textContent = new Date().toLocaleTimeString('zh-CN', { hour12: false });
+    const badge = document.createElement('span');
+    badge.className = 'badge ' + (kind || 'neutral');
+    badge.textContent = kind === 'ok' ? '✓' : kind === 'bad' ? '✗' : '·';
+    const text = document.createElement('span');
+    text.className = 'msg';
+    text.textContent = msg;
+    li.append(time, badge, text);
+    list.prepend(li);
+  }
+
+  async function call(method, path, opts) {
+    const options = opts || {};
+    const headers = {};
+    if (options.body !== undefined) headers['Content-Type'] = 'application/json';
+    const token = options.token !== undefined ? options.token : state.token;
+    if (token) headers['Authorization'] = 'Bearer ' + token;
+
+    const started = performance.now();
+    let res, text;
+    try {
+      res = await fetch(base + path, {
+        method,
+        headers,
+        body: options.body === undefined ? undefined : JSON.stringify(options.body)
+      });
+      text = await res.text();
+    } catch (e) {
+      $('summary').innerHTML = '<span class="badge bad">网络错误</span><span>' + e.message + '</span>';
+      log('请求失败：' + e.message, 'bad');
+      return { status: 0, json: null };
+    }
+    const ms = Math.round(performance.now() - started);
+    let json;
+    try { json = JSON.parse(text); } catch (e) { json = text; }
+
+    const statusOk = options.expect === undefined || res.status === options.expect;
+    const badgeClass = options.expect === undefined ? 'neutral' : (statusOk ? 'ok' : 'bad');
+    $('summary').innerHTML =
+      '<span class="badge ' + badgeClass + '">' + method + ' ' + res.status +
+      (options.expect !== undefined ? ' / 期望 ' + options.expect : '') +
+      (options.expect !== undefined ? (statusOk ? ' ✓' : ' ✗') : '') + '</span>' +
+      '<span>' + ms + ' ms　' + (options.label || '') + '</span>';
+    $('reqline').innerHTML = '<b>' + method + '</b> ' + path +
+      '<br>Authorization: ' + (token ? 'Bearer ' + token.slice(0, 24) + '…' + token.slice(-8) : '（无）');
+    $('resp').textContent = typeof json === 'string' ? json : JSON.stringify(json, null, 2);
+
+    if (options.label) log(options.label + ' → ' + res.status, options.expect === undefined ? 'info' : (statusOk ? 'ok' : 'bad'));
+    return { status: res.status, json };
+  }
+
+  async function login(username, password, label) {
+    const r = await call('POST', '/api/auth/login', {
+      body: { username, password },
+      token: null,
+      expect: 200,
+      label
+    });
+    if (r.status === 200 && r.json && r.json.accessToken) {
+      patchTokenState(r.json.accessToken, r.json.username);
+      log('已保存 token，后续请求自动带上 Authorization 头', 'info');
+    }
+    return r;
+  }
+
+  async function needToken() {
+    if (state.token) return true;
+    log('还没有 token，请先点上面的登录按钮', 'warn');
+    $('summary').innerHTML = '<span class="badge warn">请先登录</span><span>没有 token，受保护接口必然 401</span>';
+    return false;
+  }
+
+  const actions = {
+    'login-alice': () => login('alice', 'alice123', 'alice 登录'),
+    'login-bob': () => login('bob', 'admin123', 'bob 登录'),
+
+    logout: async () => {
+      clearToken();
+      log('已清空本地 token（服务端无状态，不存在“注销接口”）', 'info');
+      $('summary').innerHTML = '<span class="badge neutral">已清空 token</span><span>再点受保护接口会返回 401</span>';
+    },
+
+    public: () => call('GET', '/api/public/hello', { token: null, expect: 200, label: '公开接口（免 token）' }),
+
+    profile: async () => {
+      if (!(await needToken())) return;
+      await call('GET', '/api/user/profile', { expect: 200, label: '访问 /api/user/profile' });
+    },
+
+    admin: async () => {
+      if (!(await needToken())) return;
+      const isAdmin = state.roles.indexOf('ROLE_ADMIN') >= 0;
+      await call('GET', '/api/admin/dashboard', {
+        expect: isAdmin ? 200 : 403,
+        label: isAdmin ? '管理员访问（应放行）' : '普通用户访问（应 403）'
+      });
+    },
+
+    note: async () => {
+      if (!(await needToken())) return;
+      const isAdmin = state.roles.indexOf('ROLE_ADMIN') >= 0;
+      await call('GET', '/api/user/admin-note', {
+        expect: isAdmin ? 200 : 403,
+        label: '@PreAuthorize 方法级鉴权'
+      });
+    },
+
+    me: async () => {
+      if (!(await needToken())) return;
+      await call('GET', '/api/auth/me', { expect: 200, label: '读取 token 自身 claim' });
+    },
+
+    refresh: async () => {
+      if (!(await needToken())) return;
+      const r = await call('POST', '/api/auth/refresh', { expect: 200, label: '续期换新 token' });
+      if (r.status === 200 && r.json && r.json.accessToken) patchTokenState(r.json.accessToken);
+    },
+
+    'no-token': () => call('GET', '/api/user/profile', {
+      token: null, expect: 401, label: '不带 token 访问受保护接口'
+    }),
+
+    'bad-password': () => call('POST', '/api/auth/login', {
+      body: { username: 'alice', password: 'wrong-password' },
+      token: null, expect: 401, label: '错误密码登录'
+    }),
+
+    tampered: async () => {
+      if (!(await needToken())) return;
+      const parts = state.token.split('.');
+      const payload = parts[1];
+      const first = payload.charAt(0) === 'a' ? 'b' : 'a';
+      const broken = parts[0] + '.' + first + payload.substring(1) + '.' + parts[2];
+      log('原始 token 的 payload 首位改为 "' + first + '"，签名未变', 'info');
+      await call('GET', '/api/user/profile', {
+        token: broken, expect: 401, label: '篡改 payload 后请求'
+      });
+    },
+
+    expired: async () => {
+      const r = await call('POST', '/api/auth/login', {
+        body: { username: 'alice', password: 'alice123', ttlSeconds: 2 },
+        token: null, expect: 200, label: '申请 2 秒有效期的 token'
+      });
+      if (r.status !== 200 || !r.json || !r.json.accessToken) return;
+      const shortToken = r.json.accessToken;
+      log('等待 3 秒让 token 过期…', 'info');
+      await sleep(3000);
+      await call('GET', '/api/user/profile', {
+        token: shortToken, expect: 401, label: '过期 token 访问受保护接口'
+      });
+    }
+  };
+
+  document.addEventListener('click', (e) => {
+    const btn = e.target.closest('button[data-action]');
+    if (!btn) return;
+    const fn = actions[btn.dataset.action];
+    if (fn) fn();
+  });
+})();
+</script>
+</body>
+</html>

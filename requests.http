@@ -1,0 +1,80 @@
+### ============================================================
+### Spring Security Lab 接口集合
+### IDEA：直接点每个请求左侧的绿色 ▶ 运行
+### VS Code：装 REST Client 插件后点 "Send Request"
+### ============================================================
+
+@baseUrl = http://localhost:8080
+# 登录后把 accessToken 粘到这里（不要加 Bearer 前缀）
+@token = 粘贴 accessToken
+
+### 1) 公开接口（不需要 token）
+GET {{baseUrl}}/api/public/hello
+
+### 2) 登录 alice（ROLE_USER）
+POST {{baseUrl}}/api/auth/login
+Content-Type: application/json
+
+{
+  "username": "alice",
+  "password": "alice123"
+}
+
+### 3) 登录 bob（ROLE_ADMIN）
+POST {{baseUrl}}/api/auth/login
+Content-Type: application/json
+
+{
+  "username": "bob",
+  "password": "admin123"
+}
+
+### 4) 错误密码 -> 401
+POST {{baseUrl}}/api/auth/login
+Content-Type: application/json
+
+{
+  "username": "alice",
+  "password": "wrong-password"
+}
+
+### 5) 当前用户资料（需要 token）
+GET {{baseUrl}}/api/user/profile
+Authorization: Bearer {{token}}
+
+### 6) 查看 token 自身 claim（需要 token）
+GET {{baseUrl}}/api/auth/me
+Authorization: Bearer {{token}}
+
+### 7) 续期换新 token（需要 token）
+POST {{baseUrl}}/api/auth/refresh
+Authorization: Bearer {{token}}
+
+### 8) 管理员面板（alice 访问 -> 403，bob 访问 -> 200）
+GET {{baseUrl}}/api/admin/dashboard
+Authorization: Bearer {{token}}
+
+### 9) 方法级 @PreAuthorize（alice -> 403，bob -> 200）
+GET {{baseUrl}}/api/user/admin-note
+Authorization: Bearer {{token}}
+
+### 10) 不带 token 访问受保护接口 -> 401
+GET {{baseUrl}}/api/user/profile
+
+### 11) 申请 2 秒有效期的 token（演示过期用）
+POST {{baseUrl}}/api/auth/login
+Content-Type: application/json
+
+{
+  "username": "alice",
+  "password": "alice123",
+  "ttlSeconds": 2
+}
+
+### 12) 伪造 token -> 401 验签失败
+GET {{baseUrl}}/api/user/profile
+Authorization: Bearer abc.def.ghi
+
+### 13) 头格式错误（少了 Bearer 前缀）-> 401
+GET {{baseUrl}}/api/user/profile
+Authorization: {{token}}
