@@ -51,14 +51,14 @@
   header a:hover { background: #dbeafe; }
   main {
     display: grid;
-    grid-template-columns: minmax(380px, 5fr) minmax(420px, 7fr);
+    grid-template-columns: minmax(400px, 5fr) minmax(420px, 7fr);
     gap: 16px;
     padding: 16px 24px 40px;
-    max-width: 1400px;
+    max-width: 1440px;
     margin: 0 auto;
     align-items: start;
   }
-  @media (max-width: 960px) { main { grid-template-columns: 1fr; } }
+  @media (max-width: 1000px) { main { grid-template-columns: 1fr; } }
   .panel {
     background: var(--panel);
     border: 1px solid var(--border);
@@ -74,7 +74,14 @@
     margin: 0 0 12px;
     font-weight: 600;
   }
-  .panel h2:not(:first-child) { margin-top: 22px; }
+  .panel h2 .tag {
+    text-transform: none;
+    letter-spacing: 0;
+    font-weight: 400;
+    font-size: 12px;
+    color: #9ca3af;
+    margin-left: 6px;
+  }
   .hint { color: var(--muted); font-size: 12px; margin: 0 0 10px; }
   .btn-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
   button {
@@ -97,6 +104,31 @@
   button small { display: block; color: var(--muted); font-size: 11px; font-family: ui-monospace, Consolas, monospace; }
   button.primary small { color: #dbeafe; }
   .row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+  .field { display: flex; flex-direction: column; gap: 4px; }
+  .field label { font-size: 11px; color: var(--muted); }
+  input[type=text], input[type=password] {
+    font: inherit;
+    font-size: 13px;
+    padding: 7px 9px;
+    border: 1px solid var(--border);
+    border-radius: 7px;
+    width: 100%;
+    background: #fff;
+    color: var(--text);
+  }
+  input:focus { outline: 2px solid #bfdbfe; border-color: var(--accent); }
+  .login-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 8px; }
+  .captcha-row { display: flex; gap: 8px; align-items: stretch; margin-bottom: 10px; }
+  .captcha-row input { width: 110px; letter-spacing: .25em; text-transform: uppercase; }
+  .captcha-img {
+    width: 120px; height: 40px;
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    cursor: pointer;
+    background: #f9fafb;
+    object-fit: cover;
+  }
+  .captcha-tip { font-size: 11px; color: var(--muted); align-self: center; }
   .token-box {
     font-family: ui-monospace, Consolas, monospace;
     font-size: 12px;
@@ -106,13 +138,24 @@
     padding: 10px;
     word-break: break-all;
     color: var(--muted);
-    margin-bottom: 10px;
-    max-height: 92px;
+    margin: 10px 0;
+    max-height: 80px;
     overflow: auto;
   }
   .token-box.has-token { color: #1f2937; border-style: solid; }
-  .who { font-size: 12px; color: var(--muted); margin-bottom: 8px; }
+  .who { font-size: 12px; color: var(--muted); }
   .who b { color: var(--text); }
+  .chips { display: flex; flex-wrap: wrap; gap: 6px; margin: 6px 0 0; }
+  .chip {
+    font-size: 11px;
+    font-family: ui-monospace, Consolas, monospace;
+    padding: 1px 7px;
+    border-radius: 999px;
+    background: #f3f4f6;
+    color: #374151;
+    border: 1px solid var(--border);
+  }
+  .chip.role { background: #eef2ff; border-color: #c7d2fe; color: #3730a3; }
   pre {
     margin: 0;
     background: #0f172a;
@@ -123,7 +166,7 @@
     font-size: 12px;
     line-height: 1.55;
     overflow: auto;
-    max-height: 320px;
+    max-height: 340px;
     white-space: pre-wrap;
     word-break: break-word;
   }
@@ -131,16 +174,9 @@
     background: #f9fafb;
     color: #1f2937;
     border: 1px solid var(--border);
-    max-height: 200px;
+    max-height: 180px;
   }
-  .summary {
-    display: flex;
-    align-items: center;
-    gap: 10px;
-    flex-wrap: wrap;
-    margin-bottom: 12px;
-    font-size: 13px;
-  }
+  .summary { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin-bottom: 12px; font-size: 13px; }
   .badge {
     font-family: ui-monospace, Consolas, monospace;
     font-size: 12px;
@@ -156,42 +192,51 @@
   .reqline { font-family: ui-monospace, Consolas, monospace; font-size: 12px; color: var(--muted); }
   .reqline b { color: var(--text); }
   .label { font-size: 12px; color: var(--muted); margin: 12px 0 6px; }
-  #log { list-style: none; margin: 0; padding: 0; font-size: 12px; max-height: 330px; overflow: auto; }
-  #log li {
-    display: flex;
-    gap: 8px;
-    align-items: baseline;
-    padding: 6px 0;
-    border-bottom: 1px dashed var(--border);
-  }
+  #log { list-style: none; margin: 0; padding: 0; font-size: 12px; max-height: 300px; overflow: auto; }
+  #log li { display: flex; gap: 8px; align-items: baseline; padding: 6px 0; border-bottom: 1px dashed var(--border); }
   #log li:last-child { border-bottom: 0; }
   #log .t { color: #9ca3af; font-family: ui-monospace, Consolas, monospace; flex: none; }
   #log .msg { flex: 1; }
   .empty { color: var(--muted); font-size: 13px; }
+  table.audit { width: 100%; border-collapse: collapse; font-size: 11px; font-family: ui-monospace, Consolas, monospace; }
+  table.audit th { text-align: left; color: var(--muted); font-weight: 500; border-bottom: 1px solid var(--border); padding: 4px 6px; }
+  table.audit td { padding: 4px 6px; border-bottom: 1px dashed var(--border); vertical-align: top; }
+  table.audit tr.bad td { color: var(--bad); }
 </style>
 </head>
 <body>
 <header>
   <h1>Spring Security Lab · 认证测试控制台</h1>
   <span class="base" id="baseUrl"></span>
-  <a id="swaggerLink" href="/swagger-ui.html" target="_blank" rel="noreferrer">打开 Swagger UI →</a>
+  <a href="/swagger-ui.html" target="_blank" rel="noreferrer">打开 Swagger UI →</a>
 </header>
 
 <main>
   <div>
     <section class="panel">
-      <h2>1. 登录拿 token</h2>
-      <p class="hint">密码由后端 BCrypt 校验，成功后签发 HS256 JWT。</p>
+      <h2>1. 登录 <span class="tag">验证码 → 锁定检查 → 密码</span></h2>
+      <div class="login-grid">
+        <div class="field"><label>用户名</label><input id="username" type="text" value="alice" autocomplete="off"></div>
+        <div class="field"><label>密码</label><input id="password" type="password" value="alice123" autocomplete="off"></div>
+      </div>
+      <div class="captcha-row">
+        <input id="captchaCode" type="text" maxlength="4" placeholder="验证码" autocomplete="off">
+        <img id="captchaImg" class="captcha-img" alt="点击刷新验证码" title="点击刷新">
+        <span class="captcha-tip">点图刷新</span>
+      </div>
       <div class="row">
-        <button class="primary" data-action="login-alice">登录 alice<small>alice123 · ROLE_USER</small></button>
-        <button class="primary" data-action="login-bob">登录 bob<small>admin123 · ROLE_ADMIN</small></button>
-        <button class="ghost" data-action="logout">清空 token</button>
+        <button class="primary" data-action="login">登录</button>
+        <button data-action="fill-alice">alice<small>USER</small></button>
+        <button data-action="fill-bob">bob<small>ADMIN</small></button>
+        <button data-action="fill-auditor">auditor<small>AUDITOR</small></button>
+        <button class="ghost" data-action="logout">清空</button>
       </div>
 
       <div class="who" id="who" style="margin-top:12px">当前身份：<b>未登录</b></div>
+      <div class="chips" id="roleChips"></div>
+      <div class="chips" id="permChips"></div>
       <div class="token-box" id="tokenBox">尚未获取 token</div>
-
-      <div class="label">payload（Base64URL 解码后，注意：只是编码不是加密）</div>
+      <div class="label">payload（Base64URL 解码，注意只是编码不是加密）</div>
       <pre class="light" id="payload">—</pre>
     </section>
 
@@ -202,30 +247,58 @@
         <button data-action="profile">我的资料<small>GET /api/user/profile</small></button>
         <button data-action="admin">管理员面板<small>GET /api/admin/dashboard</small></button>
         <button data-action="note">方法级鉴权<small>GET /api/user/admin-note</small></button>
-        <button data-action="me">查看 token claim<small>GET /api/auth/me</small></button>
+        <button data-action="me">token claim<small>GET /api/auth/me</small></button>
         <button data-action="refresh">续期换新 token<small>POST /api/auth/refresh</small></button>
       </div>
+    </section>
 
-      <h2>3. 异常链路（看 401 / 403 怎么来的）</h2>
+    <section class="panel">
+      <h2>3. RBAC <span class="tag">角色 → 权限点 → 接口</span></h2>
       <div class="btn-grid">
-        <button data-action="no-token">不带 token<small>GET /api/user/profile</small></button>
-        <button data-action="bad-password">密码错误<small>POST /api/auth/login</small></button>
-        <button data-action="tampered">篡改 payload<small>改一个字符再请求</small></button>
-        <button data-action="expired">过期 token<small>申请 2 秒 TTL，等 3 秒</small></button>
+        <button data-action="orders">看订单<small>order:read</small></button>
+        <button data-action="create-order">下单<small>order:write</small></button>
+        <button data-action="users">用户管理<small>admin:manage</small></button>
+        <button data-action="matrix">权限矩阵<small>GET /api/rbac/matrix</small></button>
+        <button data-action="audit">审计日志<small>audit:read</small></button>
       </div>
-      <p class="hint" style="margin-top:12px">每个按钮下方标了期望状态码，执行后右边会显示 ✓ / ✗ 判定。</p>
+      <p class="hint" style="margin-top:10px">用 alice / auditor / bob 分别点一遍，同一接口会给出不同结果。</p>
+    </section>
+
+    <section class="panel">
+      <h2>4. 异常与防护 <span class="tag">401 / 403 / 429</span></h2>
+      <div class="btn-grid">
+        <button data-action="no-token">不带 token<small>→ 401</small></button>
+        <button data-action="bad-password">密码错误<small>→ 401（用当前验证码）</small></button>
+        <button data-action="tampered">篡改 payload<small>→ 401 验签失败</small></button>
+        <button data-action="expired">过期 token<small>→ 401（用当前验证码）</small></button>
+        <button data-action="wrong-captcha">验证码填错<small>→ 400</small></button>
+        <button data-action="rate-burst">连发 12 次登录<small>→ 429 限流</small></button>
+      </div>
+      <p class="hint" style="margin-top:10px">「密码错误」「过期 token」需要先看图填一个真实验证码，否则会先被验证码拦住（这也是正常的防护顺序）。</p>
+    </section>
+
+    <section class="panel">
+      <h2>5. OAuth2 <span class="tag">授权服务器 client_credentials</span></h2>
+      <div class="btn-grid">
+        <button data-action="oauth-token">取 access_token<small>POST /oauth2/token</small></button>
+        <button data-action="oauth-introspect">校验这个 token<small>POST /oauth2/introspect</small></button>
+      </div>
+      <p class="hint" style="margin-top:10px">客户端 demo-client / demo-secret，走 Basic 认证，和上面的用户登录是两套体系。</p>
     </section>
   </div>
 
   <div>
     <section class="panel">
       <h2>请求 / 响应</h2>
-      <div class="summary" id="summary"><span class="badge neutral">待执行</span><span>点击左侧任意按钮开始</span></div>
+      <div class="summary" id="summary"><span class="badge neutral">待执行</span><span>先登录，再点左边任意按钮</span></div>
       <div class="reqline" id="reqline">—</div>
       <div class="label">响应体</div>
       <pre id="resp">—</pre>
 
-      <h2>执行记录</h2>
+      <h2 style="margin-top:20px">最近审计 <span class="tag">audit:read</span></h2>
+      <div id="auditWrap" class="empty">登录后点「审计日志」拉取</div>
+
+      <h2 style="margin-top:20px">执行记录</h2>
       <ol id="log"><li class="empty">暂无记录</li></ol>
     </section>
   </div>
@@ -235,9 +308,15 @@
 (function () {
   const base = location.origin;
   document.getElementById('baseUrl').textContent = base;
-  document.getElementById('swaggerLink').href = base + '/swagger-ui.html';
 
-  const state = { token: null, username: null, roles: [] };
+  const state = {
+    token: null,
+    username: null,
+    roles: [],
+    permissions: [],
+    captchaId: null,
+    oauthToken: null
+  };
   const $ = (id) => document.getElementById(id);
   const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
@@ -248,31 +327,34 @@
     return JSON.parse(new TextDecoder('utf-8').decode(bytes));
   }
 
-  function patchTokenState(token, fallbackName) {
-    state.token = token;
+  function renderIdentity() {
+    if (!state.token) {
+      $('who').innerHTML = '当前身份：<b>未登录</b>';
+      $('roleChips').innerHTML = '';
+      $('permChips').innerHTML = '';
+      $('tokenBox').textContent = '尚未获取 token';
+      $('tokenBox').classList.remove('has-token');
+      $('payload').textContent = '—';
+      return;
+    }
+    $('who').innerHTML = '当前身份：<b>' + state.username + '</b>';
+    $('roleChips').innerHTML = state.roles.map((r) => '<span class="chip role">' + r + '</span>').join('');
+    $('permChips').innerHTML = state.permissions.map((p) => '<span class="chip">' + p + '</span>').join('');
+    $('tokenBox').textContent = state.token;
+    $('tokenBox').classList.add('has-token');
     try {
-      const payload = decodePayload(token);
-      state.username = payload.sub || fallbackName || '?';
-      state.roles = payload.roles || [];
-      $('payload').textContent = JSON.stringify(payload, null, 2);
+      $('payload').textContent = JSON.stringify(decodePayload(state.token), null, 2);
     } catch (e) {
-      state.username = fallbackName || '?';
-      state.roles = [];
       $('payload').textContent = '解码失败：' + e.message;
     }
-    $('tokenBox').textContent = token;
-    $('tokenBox').classList.add('has-token');
-    $('who').innerHTML = '当前身份：<b>' + state.username + '</b>　角色：<b>' + (state.roles.join(', ') || '无') + '</b>';
   }
 
   function clearToken() {
     state.token = null;
     state.username = null;
     state.roles = [];
-    $('tokenBox').textContent = '尚未获取 token';
-    $('tokenBox').classList.remove('has-token');
-    $('payload').textContent = '—';
-    $('who').innerHTML = '当前身份：<b>未登录</b>';
+    state.permissions = [];
+    renderIdentity();
   }
 
   function log(msg, kind) {
@@ -293,10 +375,25 @@
     list.prepend(li);
   }
 
+  function showResponse(method, path, authShown, status, ms, json, label, expect) {
+    const statusOk = expect === undefined || status === expect;
+    const badgeClass = expect === undefined ? 'neutral' : (statusOk ? 'ok' : 'bad');
+    $('summary').innerHTML =
+      '<span class="badge ' + badgeClass + '">' + method + ' ' + status +
+      (expect !== undefined ? ' / 期望 ' + expect : '') +
+      (expect !== undefined ? (statusOk ? ' ✓' : ' ✗') : '') + '</span>' +
+      '<span>' + ms + ' ms' + (label ? '　' + label : '') + '</span>';
+    $('reqline').innerHTML = '<b>' + method + '</b> ' + path + '<br>Authorization: ' + authShown;
+    $('resp').textContent = typeof json === 'string' ? json : JSON.stringify(json, null, 2);
+    if (label) log(label + ' → ' + status, expect === undefined ? 'neutral' : (statusOk ? 'ok' : 'bad'));
+    return { status, json, ok: statusOk };
+  }
+
   async function call(method, path, opts) {
     const options = opts || {};
     const headers = {};
     if (options.body !== undefined) headers['Content-Type'] = 'application/json';
+    if (options.headers) Object.assign(headers, options.headers);
     const token = options.token !== undefined ? options.token : state.token;
     if (token) headers['Authorization'] = 'Bearer ' + token;
 
@@ -312,127 +409,295 @@
     } catch (e) {
       $('summary').innerHTML = '<span class="badge bad">网络错误</span><span>' + e.message + '</span>';
       log('请求失败：' + e.message, 'bad');
-      return { status: 0, json: null };
+      return { status: 0, json: null, ok: false };
     }
     const ms = Math.round(performance.now() - started);
     let json;
     try { json = JSON.parse(text); } catch (e) { json = text; }
 
-    const statusOk = options.expect === undefined || res.status === options.expect;
-    const badgeClass = options.expect === undefined ? 'neutral' : (statusOk ? 'ok' : 'bad');
-    $('summary').innerHTML =
-      '<span class="badge ' + badgeClass + '">' + method + ' ' + res.status +
-      (options.expect !== undefined ? ' / 期望 ' + options.expect : '') +
-      (options.expect !== undefined ? (statusOk ? ' ✓' : ' ✗') : '') + '</span>' +
-      '<span>' + ms + ' ms　' + (options.label || '') + '</span>';
-    $('reqline').innerHTML = '<b>' + method + '</b> ' + path +
-      '<br>Authorization: ' + (token ? 'Bearer ' + token.slice(0, 24) + '…' + token.slice(-8) : '（无）');
-    $('resp').textContent = typeof json === 'string' ? json : JSON.stringify(json, null, 2);
-
-    if (options.label) log(options.label + ' → ' + res.status, options.expect === undefined ? 'info' : (statusOk ? 'ok' : 'bad'));
-    return { status: res.status, json };
+    const authShown = token ? 'Bearer ' + token.slice(0, 20) + '…' : '（无）';
+    return showResponse(method, path, authShown, res.status, ms, json, options.label, options.expect);
   }
 
-  async function login(username, password, label) {
+  function applyCaptcha(data) {
+    state.captchaId = data.captchaId;
+    $('captchaImg').src = 'data:image/png;base64,' + data.imageBase64;
+    $('captchaCode').value = '';
+    $('captchaCode').focus();
+  }
+
+  async function refreshCaptcha(silent) {
+    if (silent) {
+      try {
+        const data = await (await fetch(base + '/api/auth/captcha')).json();
+        if (data && data.captchaId) applyCaptcha(data);
+      } catch (e) { /* 忽略首屏加载失败 */ }
+      return;
+    }
+    const r = await call('GET', '/api/auth/captcha', { token: null, expect: 200, label: '获取验证码' });
+    if (r.status === 200 && r.json && r.json.captchaId) applyCaptcha(r.json);
+  }
+
+  async function login(username, password) {
+    if (!state.captchaId) {
+      log('验证码没加载出来，点一下图片重试', 'warn');
+      await refreshCaptcha();
+      return;
+    }
+    const code = $('captchaCode').value.trim();
+    if (!code) {
+      log('请先看图输入 4 位验证码', 'warn');
+      $('captchaCode').focus();
+      return;
+    }
     const r = await call('POST', '/api/auth/login', {
-      body: { username, password },
+      body: { username, password, captchaId: state.captchaId, captchaCode: code },
       token: null,
       expect: 200,
-      label
+      label: username + ' 登录'
     });
     if (r.status === 200 && r.json && r.json.accessToken) {
-      patchTokenState(r.json.accessToken, r.json.username);
-      log('已保存 token，后续请求自动带上 Authorization 头', 'info');
+      state.token = r.json.accessToken;
+      state.username = r.json.username;
+      state.roles = r.json.roles || [];
+      state.permissions = r.json.permissions || [];
+      renderIdentity();
+      log('已保存 token；角色 ' + state.roles.join('/') + '，权限 ' + state.permissions.join('/'), 'neutral');
+    } else {
+      // 验证码一次性，失败后必须换一张
+      await refreshCaptcha();
     }
-    return r;
   }
 
   async function needToken() {
     if (state.token) return true;
-    log('还没有 token，请先点上面的登录按钮', 'warn');
-    $('summary').innerHTML = '<span class="badge warn">请先登录</span><span>没有 token，受保护接口必然 401</span>';
+    log('还没有 token，请先登录', 'warn');
+    $('summary').innerHTML = '<span class="badge warn">请先登录</span><span>受保护接口必然 401</span>';
     return false;
   }
 
+  async function renderAudit() {
+    const r = await call('GET', '/api/audit/logs?limit=15', { expect: 200, label: '查看审计日志' });
+    if (r.status !== 200 || !r.json || !r.json.events) {
+      $('auditWrap').className = 'empty';
+      $('auditWrap').textContent = '无权查看审计日志（需要 audit:read，换 bob 或 auditor 登录）';
+      return;
+    }
+    const rows = r.json.events.map((e) => {
+      const time = new Date(e.time).toLocaleTimeString('zh-CN', { hour12: false });
+      const detail = String(e.detail || '').replace(/</g, '&lt;');
+      const ip = String(e.ip || '').replace('0:0:0:0:0:0:0:1', '::1');
+      return '<tr class="' + (e.success ? '' : 'bad') + '">' +
+        '<td>' + time + '</td><td>' + e.username + '</td><td>' + e.action + '</td>' +
+        '<td>' + detail + '</td><td>' + ip + '</td></tr>';
+    }).join('');
+    const count = r.json.events.length;
+    $('auditWrap').className = '';
+    $('auditWrap').innerHTML =
+      '<table class="audit"><thead><tr><th>时间</th><th>用户</th><th>动作</th><th>详情</th><th>IP</th></tr></thead><tbody>' +
+      rows + '</tbody></table><p class="hint" style="margin:8px 0 0">内存共 ' + r.json.total + ' 条，显示最近 ' + count + ' 条</p>';
+  }
+
   const actions = {
-    'login-alice': () => login('alice', 'alice123', 'alice 登录'),
-    'login-bob': () => login('bob', 'admin123', 'bob 登录'),
+    login: () => login($('username').value.trim(), $('password').value),
+
+    'fill-alice': () => { $('username').value = 'alice'; $('password').value = 'alice123'; $('captchaCode').focus(); },
+    'fill-bob': () => { $('username').value = 'bob'; $('password').value = 'admin123'; $('captchaCode').focus(); },
+    'fill-auditor': () => { $('username').value = 'auditor'; $('password').value = 'audit123'; $('captchaCode').focus(); },
 
     logout: async () => {
       clearToken();
-      log('已清空本地 token（服务端无状态，不存在“注销接口”）', 'info');
+      log('已清空本地 token（服务端无状态，不存在"注销接口"）', 'neutral');
       $('summary').innerHTML = '<span class="badge neutral">已清空 token</span><span>再点受保护接口会返回 401</span>';
     },
 
-    public: () => call('GET', '/api/public/hello', { token: null, expect: 200, label: '公开接口（免 token）' }),
+    public: () => call('GET', '/api/public/hello', { token: null, expect: 200, label: '公开接口' }),
 
     profile: async () => {
-      if (!(await needToken())) return;
-      await call('GET', '/api/user/profile', { expect: 200, label: '访问 /api/user/profile' });
+      if (await needToken()) await call('GET', '/api/user/profile', { expect: 200, label: '访问 /api/user/profile' });
     },
 
     admin: async () => {
       if (!(await needToken())) return;
       const isAdmin = state.roles.indexOf('ROLE_ADMIN') >= 0;
-      await call('GET', '/api/admin/dashboard', {
-        expect: isAdmin ? 200 : 403,
-        label: isAdmin ? '管理员访问（应放行）' : '普通用户访问（应 403）'
-      });
+      await call('GET', '/api/admin/dashboard', { expect: isAdmin ? 200 : 403, label: isAdmin ? '管理员访问（放行）' : '非管理员（应 403）' });
     },
 
     note: async () => {
       if (!(await needToken())) return;
       const isAdmin = state.roles.indexOf('ROLE_ADMIN') >= 0;
-      await call('GET', '/api/user/admin-note', {
-        expect: isAdmin ? 200 : 403,
-        label: '@PreAuthorize 方法级鉴权'
-      });
+      await call('GET', '/api/user/admin-note', { expect: isAdmin ? 200 : 403, label: '@PreAuthorize 方法级鉴权' });
     },
 
     me: async () => {
-      if (!(await needToken())) return;
-      await call('GET', '/api/auth/me', { expect: 200, label: '读取 token 自身 claim' });
+      if (await needToken()) await call('GET', '/api/auth/me', { expect: 200, label: '读取 token claim' });
     },
 
     refresh: async () => {
       if (!(await needToken())) return;
       const r = await call('POST', '/api/auth/refresh', { expect: 200, label: '续期换新 token' });
-      if (r.status === 200 && r.json && r.json.accessToken) patchTokenState(r.json.accessToken);
+      if (r.status === 200 && r.json && r.json.accessToken) {
+        state.token = r.json.accessToken;
+        renderIdentity();
+      }
     },
 
-    'no-token': () => call('GET', '/api/user/profile', {
-      token: null, expect: 401, label: '不带 token 访问受保护接口'
-    }),
+    orders: async () => {
+      if (!(await needToken())) return;
+      const ok = state.permissions.indexOf('order:read') >= 0;
+      await call('GET', '/api/orders', { expect: ok ? 200 : 403, label: '查看订单（order:read）' });
+    },
 
-    'bad-password': () => call('POST', '/api/auth/login', {
-      body: { username: 'alice', password: 'wrong-password' },
-      token: null, expect: 401, label: '错误密码登录'
-    }),
+    'create-order': async () => {
+      if (!(await needToken())) return;
+      const ok = state.permissions.indexOf('order:write') >= 0;
+      await call('POST', '/api/orders', { body: { item: '机械键盘' }, expect: ok ? 200 : 403, label: '创建订单（order:write）' });
+    },
+
+    users: async () => {
+      if (!(await needToken())) return;
+      const ok = state.permissions.indexOf('admin:manage') >= 0;
+      await call('GET', '/api/admin/users', { expect: ok ? 200 : 403, label: '用户管理（admin:manage）' });
+    },
+
+    matrix: async () => {
+      if (!(await needToken())) return;
+      const ok = state.permissions.indexOf('admin:manage') >= 0;
+      await call('GET', '/api/rbac/matrix', { expect: ok ? 200 : 403, label: '查看权限矩阵' });
+    },
+
+    audit: async () => {
+      if (!(await needToken())) return;
+      if (state.permissions.indexOf('audit:read') < 0) {
+        await call('GET', '/api/audit/logs', { expect: 403, label: '审计日志（无权限）' });
+        $('auditWrap').className = 'empty';
+        $('auditWrap').textContent = '当前账号没有 audit:read，换 bob 或 auditor 登录';
+        return;
+      }
+      await renderAudit();
+    },
+
+    'no-token': () => call('GET', '/api/user/profile', { token: null, expect: 401, label: '不带 token' }),
+
+    'bad-password': async () => {
+      const code = $('captchaCode').value.trim();
+      if (!state.captchaId || !code) {
+        log('这个场景要"验证码通过、密码错"，请先看图填 4 位验证码', 'warn');
+        $('captchaCode').focus();
+        return;
+      }
+      await call('POST', '/api/auth/login', {
+        body: { username: 'alice', password: 'wrong-password', captchaId: state.captchaId, captchaCode: code },
+        token: null,
+        expect: 401,
+        label: '密码错误（验证码正确）'
+      });
+      await refreshCaptcha(true);
+    },
+
+    'wrong-captcha': async () => {
+      const cap = await (await fetch(base + '/api/auth/captcha')).json();
+      if (!cap || !cap.captchaId) return;
+      await call('POST', '/api/auth/login', {
+        body: { username: 'alice', password: 'alice123', captchaId: cap.captchaId, captchaCode: '0000' },
+        token: null,
+        expect: 400,
+        label: '验证码错误（应 400）'
+      });
+    },
 
     tampered: async () => {
       if (!(await needToken())) return;
       const parts = state.token.split('.');
       const payload = parts[1];
-      const first = payload.charAt(0) === 'a' ? 'b' : 'a';
-      const broken = parts[0] + '.' + first + payload.substring(1) + '.' + parts[2];
-      log('原始 token 的 payload 首位改为 "' + first + '"，签名未变', 'info');
-      await call('GET', '/api/user/profile', {
-        token: broken, expect: 401, label: '篡改 payload 后请求'
-      });
+      const changed = payload.charAt(0) === 'a' ? 'b' : 'a';
+      const broken = parts[0] + '.' + changed + payload.substring(1) + '.' + parts[2];
+      log('把 payload 首位改成 "' + changed + '"，签名不变', 'neutral');
+      await call('GET', '/api/user/profile', { token: broken, expect: 401, label: '篡改 token' });
     },
 
     expired: async () => {
+      if (!state.captchaId || !$('captchaCode').value.trim()) {
+        log('过期演示需要真实验证码，请先看图填 4 位', 'warn');
+        $('captchaCode').focus();
+        return;
+      }
       const r = await call('POST', '/api/auth/login', {
-        body: { username: 'alice', password: 'alice123', ttlSeconds: 2 },
-        token: null, expect: 200, label: '申请 2 秒有效期的 token'
+        body: { username: 'alice', password: 'alice123', ttlSeconds: 2, captchaId: state.captchaId, captchaCode: $('captchaCode').value.trim() },
+        token: null,
+        expect: 200,
+        label: '申请 2 秒 TTL 的 token'
       });
-      if (r.status !== 200 || !r.json || !r.json.accessToken) return;
+      if (r.status !== 200 || !r.json.accessToken) return;
       const shortToken = r.json.accessToken;
-      log('等待 3 秒让 token 过期…', 'info');
+      log('等待 3 秒…', 'neutral');
       await sleep(3000);
-      await call('GET', '/api/user/profile', {
-        token: shortToken, expect: 401, label: '过期 token 访问受保护接口'
+      await call('GET', '/api/user/profile', { token: shortToken, expect: 401, label: '过期 token' });
+      await refreshCaptcha(true);
+    },
+
+    'rate-burst': async () => {
+      log('连发 12 次登录（单 IP 限制 10 次/分钟），看第 11 次起变 429', 'neutral');
+      const statuses = [];
+      for (let i = 0; i < 12; i++) {
+        let cap = null;
+        try { cap = await (await fetch(base + '/api/auth/captcha')).json(); } catch (e) { /* ignore */ }
+        if (!cap || !cap.captchaId) { statuses.push(0); continue; }
+        const res = await fetch(base + '/api/auth/login', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ username: 'alice', password: 'alice123', captchaId: cap.captchaId, captchaCode: '0000' })
+        });
+        statuses.push(res.status);
+        await sleep(50);
+      }
+      const limited = statuses.filter((s) => s === 429).length;
+      const summary = { 请求次数: 12, '429 次数': limited, 状态序列: statuses };
+      $('summary').innerHTML = '<span class="badge ' + (limited > 0 ? 'ok' : 'bad') + '">限流' + (limited > 0 ? '生效' : '未触发') + '</span>' +
+        '<span>429 × ' + limited + ' / 12</span>';
+      $('reqline').innerHTML = '<b>POST</b> /api/auth/login × 12';
+      $('resp').textContent = JSON.stringify(summary, null, 2);
+      log('限流结果：429 × ' + limited + '；接下来 1 分钟内登录会被限流，属正常', limited > 0 ? 'ok' : 'bad');
+      await refreshCaptcha(true);
+    },
+
+    'oauth-token': async () => {
+      const started = performance.now();
+      const res = await fetch(base + '/oauth2/token', {
+        method: 'POST',
+        headers: {
+          Authorization: 'Basic ' + btoa('demo-client:demo-secret'),
+          'Content-Type': 'application/x-www-form-urlencoded'
+        },
+        body: 'grant_type=client_credentials&scope=read'
       });
+      const text = await res.text();
+      const ms = Math.round(performance.now() - started);
+      let json; try { json = JSON.parse(text); } catch (e) { json = text; }
+      if (json && json.access_token) state.oauthToken = json.access_token;
+      showResponse('POST', '/oauth2/token', 'Basic demo-client:***', res.status, ms, json, 'OAuth2 client_credentials', 200);
+      $('reqline').innerHTML = '<b>POST</b> /oauth2/token<br>Authorization: Basic demo-client:***<br>grant_type=client_credentials&scope=read';
+    },
+
+    'oauth-introspect': async () => {
+      if (!state.oauthToken) {
+        log('先点「取 access_token」', 'warn');
+        return;
+      }
+      const started = performance.now();
+      const res = await fetch(base + '/oauth2/introspect', {
+        method: 'POST',
+        headers: {
+          Authorization: 'Basic ' + btoa('demo-client:demo-secret'),
+          'Content-Type': 'application/x-www-form-urlencoded'
+        },
+        body: 'token=' + encodeURIComponent(state.oauthToken)
+      });
+      const text = await res.text();
+      const ms = Math.round(performance.now() - started);
+      let json; try { json = JSON.parse(text); } catch (e) { json = text; }
+      showResponse('POST', '/oauth2/introspect', 'Basic demo-client:***', res.status, ms, json, 'OAuth2 introspect', 200);
+      $('reqline').innerHTML = '<b>POST</b> /oauth2/introspect<br>Authorization: Basic demo-client:***<br>token=' + state.oauthToken.slice(0, 18) + '…';
     }
   };
 
@@ -442,6 +707,14 @@
     const fn = actions[btn.dataset.action];
     if (fn) fn();
   });
+
+  $('captchaImg').addEventListener('click', refreshCaptcha);
+  $('captchaCode').addEventListener('keydown', (e) => {
+    if (e.key === 'Enter') login($('username').value.trim(), $('password').value);
+  });
+
+  refreshCaptcha(true);
+  renderIdentity();
 })();
 </script>
 </body>

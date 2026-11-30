@@ -1,17 +1,54 @@
 ### ============================================================
 ### Spring Security Lab 接口集合
-### IDEA：直接点每个请求左侧的绿色 ▶ 运行
+### IDEA：点每个请求左侧的绿色 ▶ 运行
 ### VS Code：装 REST Client 插件后点 "Send Request"
+###
+### 登录需要图形验证码：先发「1) 取验证码」，把返回的 captchaId 和图片里的 4 位字符
+### 填到下面的 @captchaId / @captchaCode 变量，再发登录请求。
 ### ============================================================
 
 @baseUrl = http://localhost:8080
-# 登录后把 accessToken 粘到这里（不要加 Bearer 前缀）
 @token = 粘贴 accessToken
+@captchaId = 粘贴 captchaId
+@captchaCode = 看图输入4位
 
-### 1) 公开接口（不需要 token）
-GET {{baseUrl}}/api/public/hello
+### 1) 取图形验证码（返回 captchaId + base64 PNG，答案只在服务端）
+GET {{baseUrl}}/api/auth/captcha
 
-### 2) 登录 alice（ROLE_USER）
+### 2) 登录 alice（ROLE_USER：能看订单，不能下单）
+POST {{baseUrl}}/api/auth/login
+Content-Type: application/json
+
+{
+  "username": "alice",
+  "password": "alice123",
+  "captchaId": "{{captchaId}}",
+  "captchaCode": "{{captchaCode}}"
+}
+
+### 3) 登录 bob（ROLE_ADMIN：全权限）
+POST {{baseUrl}}/api/auth/login
+Content-Type: application/json
+
+{
+  "username": "bob",
+  "password": "admin123",
+  "captchaId": "{{captchaId}}",
+  "captchaCode": "{{captchaCode}}"
+}
+
+### 4) 登录 auditor（ROLE_AUDITOR：只能看审计日志）
+POST {{baseUrl}}/api/auth/login
+Content-Type: application/json
+
+{
+  "username": "auditor",
+  "password": "audit123",
+  "captchaId": "{{captchaId}}",
+  "captchaCode": "{{captchaCode}}"
+}
+
+### 5) 不带验证码直接登录 -> 400
 POST {{baseUrl}}/api/auth/login
 Content-Type: application/json
 
@@ -20,61 +57,113 @@ Content-Type: application/json
   "password": "alice123"
 }
 
-### 3) 登录 bob（ROLE_ADMIN）
-POST {{baseUrl}}/api/auth/login
-Content-Type: application/json
-
-{
-  "username": "bob",
-  "password": "admin123"
-}
-
-### 4) 错误密码 -> 401
-POST {{baseUrl}}/api/auth/login
-Content-Type: application/json
-
-{
-  "username": "alice",
-  "password": "wrong-password"
-}
-
-### 5) 当前用户资料（需要 token）
-GET {{baseUrl}}/api/user/profile
-Authorization: Bearer {{token}}
-
-### 6) 查看 token 自身 claim（需要 token）
-GET {{baseUrl}}/api/auth/me
-Authorization: Bearer {{token}}
-
-### 7) 续期换新 token（需要 token）
-POST {{baseUrl}}/api/auth/refresh
-Authorization: Bearer {{token}}
-
-### 8) 管理员面板（alice 访问 -> 403，bob 访问 -> 200）
-GET {{baseUrl}}/api/admin/dashboard
-Authorization: Bearer {{token}}
-
-### 9) 方法级 @PreAuthorize（alice -> 403，bob -> 200）
-GET {{baseUrl}}/api/user/admin-note
-Authorization: Bearer {{token}}
-
-### 10) 不带 token 访问受保护接口 -> 401
-GET {{baseUrl}}/api/user/profile
-
-### 11) 申请 2 秒有效期的 token（演示过期用）
+### 6) 验证码填错 -> 400
 POST {{baseUrl}}/api/auth/login
 Content-Type: application/json
 
 {
   "username": "alice",
   "password": "alice123",
-  "ttlSeconds": 2
+  "captchaId": "{{captchaId}}",
+  "captchaCode": "0000"
 }
 
-### 12) 伪造 token -> 401 验签失败
+### 7) 密码错误（验证码正确）-> 401
+POST {{baseUrl}}/api/auth/login
+Content-Type: application/json
+
+{
+  "username": "alice",
+  "password": "wrong-password",
+  "captchaId": "{{captchaId}}",
+  "captchaCode": "{{captchaCode}}"
+}
+
+### 8) 当前用户资料（需要 token）
+GET {{baseUrl}}/api/user/profile
+Authorization: Bearer {{token}}
+
+### 9) 查看 token 自身 claim
+GET {{baseUrl}}/api/auth/me
+Authorization: Bearer {{token}}
+
+### 10) 续期换新 token
+POST {{baseUrl}}/api/auth/refresh
+Authorization: Bearer {{token}}
+
+### 11) 管理员面板（URL 级 hasRole('ADMIN')）
+GET {{baseUrl}}/api/admin/dashboard
+Authorization: Bearer {{token}}
+
+### 12) 方法级鉴权（@PreAuthorize hasRole）
+GET {{baseUrl}}/api/user/admin-note
+Authorization: Bearer {{token}}
+
+### ---------- RBAC：权限点控制 ----------
+
+### 13) 看订单（order:read）
+GET {{baseUrl}}/api/orders
+Authorization: Bearer {{token}}
+
+### 14) 下单（order:write，只有 ADMIN）
+POST {{baseUrl}}/api/orders
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "item": "机械键盘"
+}
+
+### 15) 用户管理（admin:manage，只有 ADMIN）
+GET {{baseUrl}}/api/admin/users
+Authorization: Bearer {{token}}
+
+### 16) 权限矩阵（admin:manage）
+GET {{baseUrl}}/api/rbac/matrix
+Authorization: Bearer {{token}}
+
+### ---------- 审计 ----------
+
+### 17) 审计日志（audit:read，ADMIN/AUDITOR）
+GET {{baseUrl}}/api/audit/logs?limit=20
+Authorization: Bearer {{token}}
+
+### ---------- 异常 ----------
+
+### 18) 不带 token 访问受保护接口 -> 401
+GET {{baseUrl}}/api/user/profile
+
+### 19) 伪造 token -> 401
 GET {{baseUrl}}/api/user/profile
 Authorization: Bearer abc.def.ghi
 
-### 13) 头格式错误（少了 Bearer 前缀）-> 401
-GET {{baseUrl}}/api/user/profile
-Authorization: {{token}}
+### 20) 申请 2 秒有效期的 token（演示过期）
+POST {{baseUrl}}/api/auth/login
+Content-Type: application/json
+
+{
+  "username": "alice",
+  "password": "alice123",
+  "ttlSeconds": 2,
+  "captchaId": "{{captchaId}}",
+  "captchaCode": "{{captchaCode}}"
+}
+
+### 21) 连续发登录请求可触发限流（10 次/分钟）-> 429 + Retry-After
+
+### ---------- OAuth2 授权服务器 ----------
+
+### 22) client_credentials 取 access_token
+### Basic 头 = base64("demo-client:demo-secret")
+POST {{baseUrl}}/oauth2/token
+Authorization: Basic ZGVtby1jbGllbnQ6ZGVtby1zZWNyZXQ=
+Content-Type: application/x-www-form-urlencoded
+
+grant_type=client_credentials&scope=read
+
+### 23) 校验 OAuth2 token
+POST {{baseUrl}}/oauth2/introspect
+Authorization: Basic ZGVtby1jbGllbnQ6ZGVtby1zZWNyZXQ=
+Content-Type: application/x-www-form-urlencoded
+
+token=粘贴上一步的 access_token

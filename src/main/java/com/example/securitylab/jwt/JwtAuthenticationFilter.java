@@ -1,5 +1,6 @@
 package com.example.securitylab.jwt;
 
+import com.example.securitylab.rbac.RbacService;
 import io.jsonwebtoken.Claims;
 import io.jsonwebtoken.ExpiredJwtException;
 import io.jsonwebtoken.JwtException;
@@ -18,6 +19,7 @@ import org.springframework.stereotype.Component;
 import org.springframework.web.filter.OncePerRequestFilter;
 
 import java.io.IOException;
+import java.util.ArrayList;
 import java.util.List;
 
 /**
@@ -35,9 +37,11 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
     private static final Logger log = LoggerFactory.getLogger(JwtAuthenticationFilter.class);
 
     private final JwtTokenProvider tokenProvider;
+    private final RbacService rbacService;
 
-    public JwtAuthenticationFilter(JwtTokenProvider tokenProvider) {
+    public JwtAuthenticationFilter(JwtTokenProvider tokenProvider, RbacService rbacService) {
         this.tokenProvider = tokenProvider;
+        this.rbacService = rbacService;
     }
 
     @Override
@@ -61,9 +65,12 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
         String token = header.substring(7).trim();
         try {
             Claims claims = tokenProvider.parse(token);
-            List<SimpleGrantedAuthority> authorities = tokenProvider.extractRoles(claims).stream()
-                    .map(SimpleGrantedAuthority::new)
-                    .toList();
+            List<String> roles = tokenProvider.extractRoles(claims);
+
+            // RBAC：token 里只有角色，权限在这里按角色现算，改权限不用重新登录
+            List<SimpleGrantedAuthority> authorities = new ArrayList<>();
+            roles.forEach(role -> authorities.add(new SimpleGrantedAuthority(role)));
+            rbacService.permissionsOf(roles).forEach(p -> authorities.add(new SimpleGrantedAuthority(p)));
 
             // 认证信息来自 token 本身，所以凭证传 null，密码此刻已无意义
             UsernamePasswordAuthenticationToken authentication =

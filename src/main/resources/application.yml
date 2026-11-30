@@ -18,6 +18,24 @@ logging:
   level:
     org.springframework.security: INFO
     com.example.securitylab: DEBUG
+    AUDIT: INFO
+
+# 本 demo 自己的安全功能开关（与 Spring 的 spring.security.* 无关）
+security-lab:
+  captcha:
+    enabled: true
+    ttl-seconds: 120
+    length: 4
+  rate-limit:
+    enabled: true
+    login-per-minute: 10      # 单 IP 每分钟登录请求数
+    captcha-per-minute: 30
+  login-lock:
+    max-failures: 5           # 连续失败次数
+    lock-minutes: 5           # 锁定时长
+
+oauth2:
+  issuer: http://localhost:8080
 
 springdoc:
   api-docs:
